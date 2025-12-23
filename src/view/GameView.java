@@ -5,6 +5,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyListener;
 import java.awt.image.BufferedImage;
+import java.awt.geom.AffineTransform;
 import javax.imageio.ImageIO;
 import java.io.File;
 import java.io.IOException;
@@ -69,8 +70,15 @@ public class GameView extends JPanel {
         
         // Draw player
         if (playerImage != null) {
-            g2d.drawImage(playerImage, gameState.getPlayerX(), gameState.getPlayerY(),
-                         gameState.getPlayerWidth(), gameState.getPlayerHeight(), null);
+            drawRotatedSprite(
+                g2d,
+                playerImage,
+                gameState.getPlayerX(),
+                gameState.getPlayerY(),
+                gameState.getPlayerWidth(),
+                gameState.getPlayerHeight(),
+                gameState.getPlayerAimDirection().angleRad()
+            );
         } else {
             g2d.setColor(Color.CYAN);
             g2d.fillRect(gameState.getPlayerX(), gameState.getPlayerY(),
@@ -84,8 +92,16 @@ public class GameView extends JPanel {
                 // Gunakan imageIndex dari alien untuk konsistensi gambar
                 int imgIndex = alien.getImageIndex() % alienImages.length;
                 BufferedImage img = alienImages[imgIndex];
-                g2d.drawImage(img, alien.getX(), alien.getY(),
-                             alien.getWidth(), alien.getHeight(), null);
+                // Alien datang dari kanan -> visual menghadap kiri (rotasi 180 derajat)
+                drawRotatedSprite(
+                    g2d,
+                    img,
+                    alien.getX(),
+                    alien.getY(),
+                    alien.getWidth(),
+                    alien.getHeight(),
+                    Math.PI
+                );
             } else {
                 g2d.setColor(Color.RED);
                 g2d.fillRect(alien.getX(), alien.getY(), alien.getWidth(), alien.getHeight());
@@ -162,6 +178,16 @@ public class GameView extends JPanel {
     
     public void updateGameState(GameState newState) {
         this.gameState = newState;
+    }
+
+    private void drawRotatedSprite(Graphics2D g2d, BufferedImage img, int x, int y, int w, int h, double angleRad) {
+        AffineTransform old = g2d.getTransform();
+        double cx = x + (w / 2.0);
+        double cy = y + (h / 2.0);
+        g2d.translate(cx, cy);
+        g2d.rotate(angleRad);
+        g2d.drawImage(img, -w / 2, -h / 2, w, h, null);
+        g2d.setTransform(old);
     }
 }
 

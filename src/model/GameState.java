@@ -15,6 +15,7 @@ public class GameState {
     private int playerWidth = 50;
     private int playerHeight = 50;
     private int peluruPlayer = 0;
+    private Direction playerAimDirection = Direction.RIGHT;
     
     // Alien
     private List<Alien> aliens;
@@ -46,7 +47,8 @@ public class GameState {
     
     public GameState(int initialPeluru) {
         this.peluruPlayer = initialPeluru;
-        this.playerX = gameWidth / 2 - playerWidth / 2;
+        // Konsep baru: player mulai di kiri-tengah, alien datang dari kanan.
+        this.playerX = 60;
         this.playerY = gameHeight / 2 - playerHeight / 2;
         
         aliens = new ArrayList<>();
@@ -77,9 +79,9 @@ public class GameState {
      * Generate alien baru dari bawah
      */
     public void spawnAlien() {
-        // Spawn alien dari bawah layar (sedikit di bawah agar terlihat muncul)
-        int x = random.nextInt(gameWidth - 40);
-        int y = gameHeight; // Spawn tepat di bawah layar
+        // Konsep baru: alien spawn dari kanan layar
+        int x = gameWidth + 40; // sedikit di luar layar agar terlihat muncul
+        int y = random.nextInt(gameHeight - 40);
         // Gunakan random imageIndex untuk variasi, tapi konsisten untuk setiap alien
         int imageIndex = random.nextInt(4); // 0-3 untuk 4 gambar alien
         aliens.add(new Alien(x, y, 40, 40, imageIndex));
@@ -112,6 +114,9 @@ public class GameState {
      * Update posisi player
      */
     public void movePlayer(int dx, int dy) {
+        // Update arah aim dari input (tetap berubah walau gerak ketahan obstacle)
+        updatePlayerAimFromInput(dx, dy);
+
         int newX = playerX + dx;
         int newY = playerY + dy;
         
@@ -140,9 +145,10 @@ public class GameState {
      */
     public void playerShoot() {
         if (peluruPlayer > 0) {
-            // Player di tengah/atas, menembak ke bawah (ke arah alien)
-            // Speed positif = ke bawah
-            playerBullets.add(new Bullet(playerX + playerWidth / 2, playerY + playerHeight, 5, true));
+            // Konsep baru: player menembak sesuai arah aim saat ini (kanan / diagonal / dst)
+            double startX = playerX + playerWidth / 2.0;
+            double startY = playerY + playerHeight / 2.0;
+            playerBullets.add(createBullet(startX, startY, playerAimDirection, 7.0, true));
             peluruPlayer--;
         }
     }
@@ -153,16 +159,83 @@ public class GameState {
     public void alienShoot() {
         for (Alien alien : aliens) {
             if (random.nextInt(100) < 2) { // 2% chance per frame
-                alienBullets.add(new Bullet(
-                    alien.getX() + alien.getWidth() / 2,
-                    alien.getY(),
-                    3,
-                    false
-                ));
+                Direction dir = computeAlienShootDirection(alien);
+                double startX = alien.getX() + alien.getWidth() / 2.0;
+                double startY = alien.getY() + alien.getHeight() / 2.0;
+                alienBullets.add(createBullet(startX, startY, dir, 5.0, false));
             }
         }
     }
     
+    /**
+     * Update aim player berdasarkan input dx/dy.
+     *
+     * Behavior sesuai request:
+     * - Atas  -> tembak kanan-atas
+     * - Bawah -> tembak kanan-bawah
+     * - Kanan -> tembak kanan
+     * - Kiri  -> tembak kiri
+     */
+    public void updatePlayerAimFromInput(int dx, int dy) {
+        int sx = Integer.compare(dx, 0);
+        int sy = Integer.compare(dy, 0);
+
+        if (sx == 0 && sy == 0) return;
+
+        // Jika hanya vertikal, default-kan tembakan diagonal ke kanan (sesuai konsep)
+        if (sx == 0 && sy == -1) {
+            playerAimDirection = Direction.UP_RIGHT;
+            return;
+        }
+        if (sx == 0 && sy == 1) {
+            playerAimDirection = Direction.DOWN_RIGHT;
+            return;
+        }
+
+        playerAimDirection = Direction.fromDelta(dx, dy, playerAimDirection);
+    }
+
+    private Bullet createBullet(double startX, double startY, Direction dir, double speed, boolean isPlayerBullet) {
+        int ux = dir.dxUnit();
+        int uy = dir.dyUnit();
+        double len = Math.sqrt((double) ux * ux + (double) uy * uy);
+        if (len == 0) len = 1.0;
+        double vx = (ux / len) * speed;
+        double vy = (uy / len) * speed;
+        return new Bullet(startX, startY, vx, vy, isPlayerBullet);
+    }
+
+    private Direction computeAlienShootDirection(Alien alien) {
+        // Alien tembak ke arah player (kiri / kiri-atas / kiri-bawah).
+        int playerCx = playerX + playerWidth / 2;
+        int playerCy = playerY + playerHeight / 2;
+        int alienCx = alien.getX() + alien.getWidth() / 2;
+        int alienCy = alien.getY() + alien.getHeight() / 2;
+
+        int dx = playerCx - alienCx;
+        int dy = playerCy - alienCy;
+
+        int sx = Integer.compare(dx, 0);
+        int sy = Integer.compare(dy, 0);
+
+        // Threshold kecil supaya tidak jitter antara lurus dan diagonal
+        int threshold = 12;
+        if (Math.abs(dy) < threshold) sy = 0;
+
+        // Jika sx == 0 (sejajar), tetap pilih kiri agar konsisten arah alien
+        if (sx == 0) sx = -1;
+
+        if (sx < 0 && sy == 0) return Direction.LEFT;
+        if (sx < 0 && sy < 0) return Direction.UP_LEFT;
+        if (sx < 0 && sy > 0) return Direction.DOWN_LEFT;
+
+        if (sx > 0 && sy == 0) return Direction.RIGHT;
+        if (sx > 0 && sy < 0) return Direction.UP_RIGHT;
+        if (sx > 0 && sy > 0) return Direction.DOWN_RIGHT;
+
+        return Direction.LEFT;
+    }
+
     /**
      * Update semua objek dalam game
      */
@@ -195,7 +268,7 @@ public class GameState {
             }
             
             // Remove bullet if out of bounds or hit obstacle
-            if (bullet.getY() < 0 || bullet.getY() > gameHeight || hitObstacle) {
+            if (isBulletOutOfBounds(bullet) || hitObstacle) {
                 if (bullet.isAlienBullet()) {
                     peluruMeleset++;
                     // Peluru player bertambah setiap kali peluru alien meleset
@@ -222,9 +295,17 @@ public class GameState {
                 }
             }
             
-            // Remove bullet if out of bounds or hit alien
-            // Player bullet bergerak ke bawah, jadi cek jika y > gameHeight
-            if (bullet.getY() > gameHeight || hitAlien) {
+            // Check if bullet hits obstacle
+            boolean hitObstacle = false;
+            for (Obstacle obs : obstacles) {
+                if (bullet.getBounds().intersects(obs.getBounds())) {
+                    hitObstacle = true;
+                    break;
+                }
+            }
+
+            // Remove bullet if out of bounds or hit alien/obstacle
+            if (isBulletOutOfBounds(bullet) || hitAlien || hitObstacle) {
                 playerBullets.remove(i);
             }
         }
@@ -235,7 +316,7 @@ public class GameState {
         }
         
         // Remove aliens that are out of bounds
-        aliens.removeIf(alien -> alien.getY() < -50);
+        aliens.removeIf(alien -> alien.getX() < -50);
         
         // Sistem Wave/Fase untuk spawn alien
         // Tunggu 30 frame sebelum memulai fase pertama
@@ -275,6 +356,13 @@ public class GameState {
         // Alien shoot
         alienShoot();
     }
+
+    private boolean isBulletOutOfBounds(Bullet bullet) {
+        int margin = 20;
+        int x = bullet.getX();
+        int y = bullet.getY();
+        return x < -margin || x > gameWidth + margin || y < -margin || y > gameHeight + margin;
+    }
     
     // Getters and Setters
     public int getPlayerX() { return playerX; }
@@ -287,6 +375,7 @@ public class GameState {
     public boolean isGameOver() { return gameOver; }
     public boolean isGamePaused() { return gamePaused; }
     public void setGamePaused(boolean paused) { this.gamePaused = paused; }
+    public Direction getPlayerAimDirection() { return playerAimDirection; }
     
     public List<Alien> getAliens() { return aliens; }
     public List<Bullet> getAlienBullets() { return alienBullets; }

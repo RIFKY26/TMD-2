@@ -10,7 +10,7 @@ public class Alien {
     private int y;
     private int width;
     private int height;
-    private int speed = 1;
+    private int speed = 2;
     private int imageIndex; // Index gambar untuk konsistensi visual
     
     public Alien(int x, int y, int width, int height, int imageIndex) {
@@ -22,7 +22,7 @@ public class Alien {
     }
     
     public void update() {
-        y -= speed; // Move up
+        x -= speed; // Move left (alien datang dari kanan)
     }
     
     public Rectangle getBounds() {

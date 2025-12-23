@@ -6,32 +6,38 @@ import java.awt.*;
  * Kelas untuk representasi Peluru
  */
 public class Bullet {
-    private int x;
-    private int y;
-    private int speed;
-    private boolean isPlayerBullet;
+    private double x;
+    private double y;
+    private final double dx;
+    private final double dy;
+    private final boolean isPlayerBullet;
     
-    public Bullet(int x, int y, int speed, boolean isPlayerBullet) {
+    /**
+     * @param x posisi awal x (pixel)
+     * @param y posisi awal y (pixel)
+     * @param dx delta x per frame (pixel)
+     * @param dy delta y per frame (pixel)
+     * @param isPlayerBullet true jika peluru milik player
+     */
+    public Bullet(double x, double y, double dx, double dy, boolean isPlayerBullet) {
         this.x = x;
         this.y = y;
-        this.speed = speed;
+        this.dx = dx;
+        this.dy = dy;
         this.isPlayerBullet = isPlayerBullet;
     }
     
     public void update() {
-        if (isPlayerBullet) {
-            y += speed; // Player bullet moves down
-        } else {
-            y -= speed; // Alien bullet moves up
-        }
+        x += dx;
+        y += dy;
     }
     
     public Rectangle getBounds() {
-        return new Rectangle(x - 3, y - 3, 6, 6);
+        return new Rectangle((int) Math.round(x) - 3, (int) Math.round(y) - 3, 6, 6);
     }
     
-    public int getX() { return x; }
-    public int getY() { return y; }
+    public int getX() { return (int) Math.round(x); }
+    public int getY() { return (int) Math.round(y); }
     public boolean isAlienBullet() { return !isPlayerBullet; }
 }
 
