@@ -67,25 +67,58 @@ public class GameView extends JPanel {
             }
         }
         
-        // Draw player
+        // Draw player dengan rotasi
         if (playerImage != null) {
-            g2d.drawImage(playerImage, gameState.getPlayerX(), gameState.getPlayerY(),
-                         gameState.getPlayerWidth(), gameState.getPlayerHeight(), null);
+            int playerX = gameState.getPlayerX();
+            int playerY = gameState.getPlayerY();
+            int playerWidth = gameState.getPlayerWidth();
+            int playerHeight = gameState.getPlayerHeight();
+            double playerAngle = gameState.getPlayerAngle();
+            
+            // Simpan transformasi sebelumnya
+            java.awt.geom.AffineTransform oldTransform = g2d.getTransform();
+            
+            // Rotasi di tengah player
+            g2d.translate(playerX + playerWidth / 2, playerY + playerHeight / 2);
+            g2d.rotate(Math.toRadians(playerAngle));
+            g2d.translate(-playerWidth / 2, -playerHeight / 2);
+            
+            g2d.drawImage(playerImage, 0, 0, playerWidth, playerHeight, null);
+            
+            // Kembalikan transformasi
+            g2d.setTransform(oldTransform);
         } else {
             g2d.setColor(Color.CYAN);
             g2d.fillRect(gameState.getPlayerX(), gameState.getPlayerY(),
                         gameState.getPlayerWidth(), gameState.getPlayerHeight());
         }
         
-        // Draw aliens (create copy to avoid ConcurrentModificationException)
+        // Draw aliens dengan rotasi (create copy to avoid ConcurrentModificationException)
         java.util.List<Alien> aliens = new java.util.ArrayList<>(gameState.getAliens());
         for (Alien alien : aliens) {
             if (alienImages != null && alienImages.length > 0) {
                 // Gunakan imageIndex dari alien untuk konsistensi gambar
                 int imgIndex = alien.getImageIndex() % alienImages.length;
                 BufferedImage img = alienImages[imgIndex];
-                g2d.drawImage(img, alien.getX(), alien.getY(),
-                             alien.getWidth(), alien.getHeight(), null);
+                
+                int alienX = alien.getX();
+                int alienY = alien.getY();
+                int alienWidth = alien.getWidth();
+                int alienHeight = alien.getHeight();
+                double alienAngle = alien.getAngle();
+                
+                // Simpan transformasi sebelumnya
+                java.awt.geom.AffineTransform oldTransform = g2d.getTransform();
+                
+                // Rotasi di tengah alien
+                g2d.translate(alienX + alienWidth / 2, alienY + alienHeight / 2);
+                g2d.rotate(Math.toRadians(alienAngle));
+                g2d.translate(-alienWidth / 2, -alienHeight / 2);
+                
+                g2d.drawImage(img, 0, 0, alienWidth, alienHeight, null);
+                
+                // Kembalikan transformasi
+                g2d.setTransform(oldTransform);
             } else {
                 g2d.setColor(Color.RED);
                 g2d.fillRect(alien.getX(), alien.getY(), alien.getWidth(), alien.getHeight());
