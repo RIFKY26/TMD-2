@@ -35,9 +35,13 @@ public class GameState {
     // Wave/Fase system
     private int currentWave = 0; // Fase saat ini
     private int aliensInWave = 0; // Jumlah alien yang sudah di-spawn di fase ini
-    private int maxAliensPerWave = 3; // Maksimal alien per fase
+    private int maxAliensPerWave = 2; // Maksimal alien per fase
     private boolean waveActive = false; // Apakah fase sedang aktif
     private int waveStartFrame = 0; // Frame saat fase dimulai
+
+    // Hard cap supaya alien tidak menumpuk di layar
+    private static final int MAX_ALIENS_ON_SCREEN = 4;
+    private static final int ALIEN_SPAWN_INTERVAL_FRAMES = 90; // ~1.5 detik per alien (60fps)
     
     // Game dimensions
     private int gameWidth = 800;
@@ -75,15 +79,49 @@ public class GameState {
     }
     
     /**
-     * Generate alien baru dari bawah
+     * Generate alien baru dari sisi random (kiri/kanan/atas/bawah)
      */
     public void spawnAlien() {
-        // Spawn alien dari bawah layar (sedikit di bawah agar terlihat muncul)
-        int x = random.nextInt(gameWidth - 40);
-        int y = gameHeight; // Spawn tepat di bawah layar
-        // Gunakan random imageIndex untuk variasi, tapi konsisten untuk setiap alien
-        int imageIndex = random.nextInt(4); // 0-3 untuk 4 gambar alien
-        aliens.add(new Alien(x, y, 40, 40, imageIndex));
+        if (aliens.size() >= MAX_ALIENS_ON_SCREEN) return;
+
+        final int size = 40;
+        final int imageIndex = random.nextInt(4); // 0-3 untuk 4 gambar alien
+        final int side = random.nextInt(4); // 0=left,1=right,2=top,3=bottom
+        final int speed = 2;
+
+        int x;
+        int y;
+        int vx;
+        int vy;
+
+        switch (side) {
+            case 0: // left -> move right
+                x = -size;
+                y = random.nextInt(gameHeight - size);
+                vx = speed;
+                vy = 0;
+                break;
+            case 1: // right -> move left
+                x = gameWidth;
+                y = random.nextInt(gameHeight - size);
+                vx = -speed;
+                vy = 0;
+                break;
+            case 2: // top -> move down
+                x = random.nextInt(gameWidth - size);
+                y = -size;
+                vx = 0;
+                vy = speed;
+                break;
+            default: // bottom -> move up
+                x = random.nextInt(gameWidth - size);
+                y = gameHeight;
+                vx = 0;
+                vy = -speed;
+                break;
+        }
+
+        aliens.add(new Alien(x, y, size, size, imageIndex, vx, vy));
     }
     
     /**
@@ -95,8 +133,8 @@ public class GameState {
         waveActive = true;
         waveStartFrame = frameCount;
         // Meningkatkan kesulitan setiap fase (lebih banyak alien)
-        maxAliensPerWave = 3 + (currentWave / 2); // Fase 1: 3, Fase 2: 3, Fase 3: 4, dst
-        if (maxAliensPerWave > 6) maxAliensPerWave = 6; // Maksimal 6 alien per fase
+        maxAliensPerWave = 2 + (currentWave / 3); // Naik pelan: 2,2,2,3,3,3,4...
+        if (maxAliensPerWave > 4) maxAliensPerWave = 4; // Maksimal 4 alien per fase
     }
     
     /**
@@ -105,8 +143,8 @@ public class GameState {
     private void endWave() {
         waveActive = false;
         aliensInWave = 0;
-        // Delay sebelum fase berikutnya (120 frame = ~2 detik)
-        waveStartFrame = frameCount + 120;
+        // Delay sebelum fase berikutnya (180 frame = ~3 detik)
+        waveStartFrame = frameCount + 180;
     }
     
     /**
@@ -168,9 +206,15 @@ public class GameState {
             // Hitung posisi tengah player
             int centerX = playerX + playerWidth / 2;
             int centerY = playerY + playerHeight / 2;
-            
+
+            // Spawn peluru dari "moncong" sesuai arah hadap player (sudut logis)
+            double angleRad = Math.toRadians(playerAngle);
+            int radius = Math.min(playerWidth, playerHeight) / 2;
+            int muzzleX = centerX + (int) Math.round(Math.cos(angleRad) * radius);
+            int muzzleY = centerY + (int) Math.round(Math.sin(angleRad) * radius);
+
             // Tembak sesuai arah player
-            playerBullets.add(new Bullet(centerX, centerY, playerAngle, 5, true));
+            playerBullets.add(new Bullet(muzzleX, muzzleY, playerAngle, 5, true));
             peluruPlayer--;
         }
     }
@@ -276,7 +320,10 @@ public class GameState {
         }
         
         // Remove aliens that are out of bounds
-        aliens.removeIf(alien -> alien.getY() < -50);
+        aliens.removeIf(alien ->
+            alien.getX() < -60 || alien.getX() > gameWidth + 60 ||
+            alien.getY() < -60 || alien.getY() > gameHeight + 60
+        );
         
         // Sistem Wave/Fase untuk spawn alien
         // Tunggu 30 frame sebelum memulai fase pertama
@@ -292,7 +339,7 @@ public class GameState {
                 if (aliensInWave < maxAliensPerWave) {
                     // Spawn dengan delay antar alien (setiap 60 frame = ~1 detik)
                     int framesSinceWaveStart = frameCount - waveStartFrame;
-                    int alienSpawnInterval = 60; // 1 detik per alien
+                    int alienSpawnInterval = ALIEN_SPAWN_INTERVAL_FRAMES;
                     
                     // Spawn alien pertama langsung, kemudian setiap interval
                     if (aliensInWave == 0) {
