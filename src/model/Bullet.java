@@ -8,22 +8,41 @@ import java.awt.*;
 public class Bullet {
     private int x;
     private int y;
+    private double dx; // Velocity X
+    private double dy; // Velocity Y
     private int speed;
     private boolean isPlayerBullet;
     
-    public Bullet(int x, int y, int speed, boolean isPlayerBullet) {
+    /**
+     * Constructor untuk peluru dengan arah spesifik
+     * @param x posisi X awal
+     * @param y posisi Y awal
+     * @param angle sudut dalam derajat (0 = kanan, 90 = bawah, 180 = kiri, 270 = atas)
+     * @param speed kecepatan peluru
+     * @param isPlayerBullet apakah ini peluru player
+     */
+    public Bullet(int x, int y, double angle, int speed, boolean isPlayerBullet) {
         this.x = x;
         this.y = y;
         this.speed = speed;
         this.isPlayerBullet = isPlayerBullet;
+        
+        // Konversi sudut ke radian dan hitung velocity
+        double angleRad = Math.toRadians(angle);
+        this.dx = Math.cos(angleRad) * speed;
+        this.dy = Math.sin(angleRad) * speed;
+    }
+    
+    /**
+     * Constructor lama untuk backward compatibility (menembak ke bawah/atas)
+     */
+    public Bullet(int x, int y, int speed, boolean isPlayerBullet) {
+        this(x, y, isPlayerBullet ? 90 : 270, speed, isPlayerBullet);
     }
     
     public void update() {
-        if (isPlayerBullet) {
-            y += speed; // Player bullet moves down
-        } else {
-            y -= speed; // Alien bullet moves up
-        }
+        x += (int) dx;
+        y += (int) dy;
     }
     
     public Rectangle getBounds() {
