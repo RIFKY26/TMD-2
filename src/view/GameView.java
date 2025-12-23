@@ -74,13 +74,15 @@ public class GameView extends JPanel {
             int playerWidth = gameState.getPlayerWidth();
             int playerHeight = gameState.getPlayerHeight();
             double playerAngle = gameState.getPlayerAngle();
+            // Sprite default menghadap bawah (90° logis). Jadi untuk render perlu offset -90°.
+            double renderAngle = playerAngle - 90;
             
             // Simpan transformasi sebelumnya
             java.awt.geom.AffineTransform oldTransform = g2d.getTransform();
             
             // Rotasi di tengah player
             g2d.translate(playerX + playerWidth / 2, playerY + playerHeight / 2);
-            g2d.rotate(Math.toRadians(playerAngle));
+            g2d.rotate(Math.toRadians(renderAngle));
             g2d.translate(-playerWidth / 2, -playerHeight / 2);
             
             g2d.drawImage(playerImage, 0, 0, playerWidth, playerHeight, null);
@@ -106,13 +108,15 @@ public class GameView extends JPanel {
                 int alienWidth = alien.getWidth();
                 int alienHeight = alien.getHeight();
                 double alienAngle = alien.getAngle();
+                // Sama: sprite alien juga diasumsikan default menghadap bawah (90° logis)
+                double renderAlienAngle = alienAngle - 90;
                 
                 // Simpan transformasi sebelumnya
                 java.awt.geom.AffineTransform oldTransform = g2d.getTransform();
                 
                 // Rotasi di tengah alien
                 g2d.translate(alienX + alienWidth / 2, alienY + alienHeight / 2);
-                g2d.rotate(Math.toRadians(alienAngle));
+                g2d.rotate(Math.toRadians(renderAlienAngle));
                 g2d.translate(-alienWidth / 2, -alienHeight / 2);
                 
                 g2d.drawImage(img, 0, 0, alienWidth, alienHeight, null);

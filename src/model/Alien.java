@@ -12,7 +12,10 @@ public class Alien {
     private int height;
     private int speed = 1;
     private int imageIndex; // Index gambar untuk konsistensi visual
-    private double angle = 270; // Arah alien dalam derajat (default: atas/270)
+    // Sudut logis: 0=kanan, 90=bawah, 180=kiri, 270=atas
+    private double angle = 270;
+    private int vx = 0;
+    private int vy = -speed;
     
     public Alien(int x, int y, int width, int height, int imageIndex) {
         this.x = x;
@@ -20,36 +23,42 @@ public class Alien {
         this.width = width;
         this.height = height;
         this.imageIndex = imageIndex;
+        updateAngleFromVelocity();
+    }
+
+    public Alien(int x, int y, int width, int height, int imageIndex, int vx, int vy) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
+        this.imageIndex = imageIndex;
+        this.vx = vx;
+        this.vy = vy;
+        updateAngleFromVelocity();
     }
     
     public void update() {
-        y -= speed; // Move up
-        // Update angle berdasarkan pergerakan (ke atas = 270 derajat)
-        angle = 270;
+        x += vx;
+        y += vy;
+        updateAngleFromVelocity();
     }
     
     public void update(int dx, int dy) {
-        x += dx;
-        y += dy;
-        
-        // Update angle berdasarkan pergerakan
-        if (dx != 0 || dy != 0) {
-            if (dx == 0) {
-                angle = dy > 0 ? 90 : 270;
-            } else if (dy == 0) {
-                angle = dx > 0 ? 0 : 180;
-            } else {
-                if (dx > 0 && dy > 0) {
-                    angle = 45;
-                } else if (dx > 0 && dy < 0) {
-                    angle = 315;
-                } else if (dx < 0 && dy > 0) {
-                    angle = 135;
-                } else if (dx < 0 && dy < 0) {
-                    angle = 225;
-                }
-            }
-        }
+        // Backward compatibility: treat dx/dy as one-step velocity update.
+        vx = dx;
+        vy = dy;
+        update();
+    }
+
+    private void updateAngleFromVelocity() {
+        if (vx == 0 && vy == 0) return;
+        angle = normalizeAngle(Math.toDegrees(Math.atan2(vy, vx)));
+    }
+
+    private static double normalizeAngle(double deg) {
+        deg %= 360.0;
+        if (deg < 0) deg += 360.0;
+        return deg;
     }
     
     public Rectangle getBounds() {
