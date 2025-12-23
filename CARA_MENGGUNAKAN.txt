@@ -1,0 +1,55 @@
+==========================================
+HIDE AND SEEK THE CHALLENGE
+Cara Menggunakan Game
+==========================================
+
+1. KOMPILASI
+   - Jalankan file compile.bat (Windows)
+   - Atau kompilasi manual dengan command:
+     javac -cp "lib\*" -d bin src\model\*.java src\view\*.java src\presenter\*.java src\util\*.java src\Main.java
+
+2. MENJALANKAN
+   - Di Command Prompt (CMD):
+     run.bat
+   
+   - Di PowerShell:
+     .\run.bat
+     ATAU
+     .\run.ps1
+   
+   - Atau jalankan manual dengan command:
+     java -cp "bin;lib\*" Main
+
+3. CARA BERMAIN
+   - Masukkan username di field username
+   - Klik tombol "Play" untuk memulai permainan
+   - Gunakan Arrow Keys untuk menggerakkan player:
+     * UP: Naik
+     * DOWN: Turun
+     * LEFT: Kiri
+     * RIGHT: Kanan
+   - Tekan Z untuk menembak
+   - Tekan SPACE untuk pause/resume atau kembali ke menu saat game over
+
+4. ATURAN PERMAINAN
+   - Hindari peluru alien (warna kuning)
+   - Tembak alien (warna merah) untuk mendapat skor
+   - Gunakan batu (warna coklat) sebagai perlindungan
+   - Setiap peluru alien yang meleset akan menambah peluru player
+   - Game over jika player tertembak peluru alien
+
+5. MUSIK (BONUS)
+   - Untuk memutar musik, letakkan file musik format WAV di folder music/
+   - Nama file: game_music.wav
+   - Jika file tidak ada, game tetap berjalan tanpa musik
+   - Pastikan musik legal dan gratis (contoh dari OpenGameArt.org)
+
+6. DATABASE
+   - Database SQLite akan dibuat otomatis dengan nama game.db
+   - Data player akan tersimpan otomatis setelah game over
+   - Sisa peluru dari permainan sebelumnya akan digunakan di permainan berikutnya
+
+==========================================
+SELAMAT BERMAIN!
+==========================================
+
