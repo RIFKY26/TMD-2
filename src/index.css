@@ -1,0 +1,9 @@
+@import "tailwindcss";
+body{background:#060a18;color:#e6f0ff;font-family:Outfit,sans-serif}
+h1,h2,.num{font-family:'Chakra Petch',sans-serif;font-variant-numeric:tabular-nums}
+canvas{image-rendering:pixelated}
+.btn{border:1px solid #45e0ff66;border-radius:6px;padding:.5rem 1rem;background:#0d1630cc}
+.btn.main{background:#45e0ff;color:#060a18;font-weight:600}
+.btn.on{border-color:#ffc247;color:#ffc247}
+.pixel,.title{font-family:'Press Start 2P',monospace}
+.title{color:#ffe27a;text-shadow:-3px -3px 0 #101408,3px -3px 0 #101408,-3px 3px 0 #101408,3px 3px 0 #101408,7px 8px 0 #000a}

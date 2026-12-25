@@ -1,0 +1,47 @@
+# Dependencies & Build (Node / Vite / TypeScript)
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Deploy (Vercel)
+.vercel/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime lokal GitHub / agent-hooks
+.github/modernize/.runtime/
+
+# Python cache & venv (untuk skrip di scripts/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & Editor (Windows / macOS / VS Code)
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Opsional: hapus tanda '#' jika folder ini tidak ingin di-push ke GitHub
+# raw-assets/
+# gambar/
+# legacy-java/
+# legacy-web/

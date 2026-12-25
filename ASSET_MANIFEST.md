@@ -1,0 +1,29 @@
+# Aset public/sprites
+| File | Piksel | Arah |
+|---|---|---|
+| player_olive.png | 312x331 | UP |
+| player_blue.png | 377x423 | UP |
+| pickup_shield.png | 206x206 | N/A |
+| pickup_missile.png | 187x187 | N/A |
+| pickup_bomb.png | 188x187 | N/A |
+| pickup_repair.png | 201x181 | N/A |
+| alien_scout.png | 234x226 | DOWN |
+| alien_interceptor.png | 283x296 | DOWN |
+| alien_bomber.png | 299x286 | DOWN |
+| alien_ring.png | 261x258 | DOWN |
+| alien_heavy_mech.png | 362x320 | DOWN |
+| alien_bio_heavy.png | 346x345 | DOWN |
+| tank_1.png | 249x342 | DOWN |
+| turret_1.png | 264x279 | DOWN |
+| boss_mech.png | 516x385 | DOWN |
+| boss_alien.png | 536x409 | DOWN |
+| meteor_1.png | 217x213 | N/A |
+| meteor_2.png | 222x220 | N/A |
+| debris_1.png | 236x229 | N/A |
+| bg_terrain_outpost.png | 800x1200 | N/A |
+| pesawatplayer.png | 200x200 | DOWN |
+| alien2.png | 200x200 | DOWN |
+| alien3.png | 200x200 | DOWN |
+| alien4.png | 200x200 | DOWN |
+| alien5.png | 200x200 | DOWN |
+| meteor.png | 200x200 | N/A |
